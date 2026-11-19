@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Full Page Screenshot — Chrome Extension</title>
+<meta name="description" content="True full-page screenshots of any web page in Chrome: the whole scrollable page, inner app panels, embedded previews, visible area, or a selected region. 100% local and private." />
+<meta property="og:title" content="Full Page Screenshot — Chrome Extension" />
+<meta property="og:description" content="Capture the entire page — including inner app panels and embedded previews — then copy or save in one click. Private by design, open source (MIT)." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://vinceservidad.github.io/full-page-screenshot/" />
+<meta property="og:image" content="https://vinceservidad.github.io/full-page-screenshot/assets/promo-small-440x280.png" />
+<link rel="icon" type="image/png" href="assets/icon-128.png" />
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-alt: #0f172a;
+    --card: #111827;
+    --card-hover: #151e31;
+    --text: #e5e7eb;
+    --heading: #f9fafb;
+    --muted: #9ca3af;
+    --line: #1f2937;
+    --line-strong: #2d3b52;
+    --accent: #6366f1;
+    --accent2: #22d3ee;
+    --ok: #34d399;
+    --radius: 14px;
+    --maxw: 1060px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 460px at 50% -120px, rgba(99, 102, 241, 0.22), transparent 65%),
+      radial-gradient(640px 360px at 80% 40px, rgba(34, 211, 238, 0.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .container {
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 16, 32, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--heading);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .brand:hover { text-decoration: none; }
+  .brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  .version-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent2);
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 14px;
+  }
+  .nav-links a { color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--heading); text-decoration: none; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--heading);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  }
+  .btn:hover {
+    text-decoration: none;
+    background: var(--card-hover);
+    border-color: #3f4f6d;
+    transform: translateY(-1px);
+  }
+  .btn.primary {
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.28);
+  }
+  .btn.primary:hover {
+    box-shadow: 0 10px 28px rgba(34, 211, 238, 0.30);
+    filter: brightness(1.05);
+  }
+  .btn.sm { padding: 7px 14px; font-size: 13px; border-radius: 8px; }
+  .btn:focus-visible, .tab-btn:focus-visible {
+    outline: 2px solid var(--accent2);
+    outline-offset: 2px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 68px 0 36px;
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--line);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .eyebrow .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+  h1 {
+    margin: 0 auto 16px;
+    max-width: 780px;
+    font-size: clamp(32px, 5.2vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--heading);
+  }
+  .grad-text {
+    background: linear-gradient(135deg, #818cf8, var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lead {
+    margin: 0 auto 28px;
+    max-width: 640px;
+    font-size: clamp(15px, 2vw, 18px);
+    color: var(--muted);
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .trust-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .check { color: var(--ok); font-weight: 700; }
+
+  /* Interactive Screenshot Showcase */
+  .showcase {
+    padding: 20px 0 72px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--line-strong); }
+  .tab-btn[aria-selected="true"] {
+    color: #fff;
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.24));
+  }
+  .frame {
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--bg-alt);
+  }
+  .frame-caption {
+    padding: 14px 20px;
+    font-size: 14px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .frame-caption strong { color: var(--heading); }
+
+  /* Sections */
+  section.block {
+    padding: 64px 0;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    max-width: 620px;
+    margin-bottom: 36px;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3.2vw, 32px);
+    letter-spacing: -0.02em;
+    color: var(--heading);
+    line-height: 1.2;
+  }
+  .section-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* Grids */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--heading);
+    letter-spacing: -0.01em;
+  }
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .mode-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+
+  /* Install steps */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    margin-bottom: 12px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 15px; color: var(--heading); }
+  .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  code, kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .install-footer {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  /* Privacy Banner */
+  .privacy-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 28px 30px;
+    border-radius: 16px;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(34, 211, 238, 0.08));
+  }
+  .privacy-box h2 { margin-bottom: 6px; font-size: 22px; }
+  .privacy-box p { margin: 0; color: var(--muted); max-width: 620px; font-size: 15px; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0 44px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .foot-links a { color: var(--muted); }
+  .foot-links a:hover { color: var(--heading); text-decoration: none; }
+
+  @media (max-width: 860px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links a.hide-sm { display: none; }
+  }
+  @media (max-width: 560px) {
+    .grid-2, .steps { grid-template-columns: 1fr; }
+    .hero { padding-top: 44px; }
+    section.block { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./">
+        <img src="assets/icon-128.png" alt="Full Page Screenshot icon" width="28" height="28" />
+        <span>Full Page Screenshot</span>
+        <span class="version-pill">v2.0.1</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-sm" href="#modes">Modes</a>
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#install">Install</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/vinceservidad/full-page-screenshot">GitHub</a>
+        <a class="btn primary sm" href="https://github.com/vinceservidad/full-page-screenshot/releases/latest">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span> Manifest V3 Chrome Extension · Open Source (MIT)</div>
+        <h1>True <span class="grad-text">full-page screenshots</span> of any web page.</h1>
+        <p class="lead">
+          Scrolls whatever actually scrolls — normal pages, web apps with inner panels, and embedded previews — then stitches a clean PNG or JPEG ready to copy or download.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://github.com/vinceservidad/full-page-screenshot/releases/latest">
+            Download Latest Release (v2.0.1)
+          </a>
+          <a class="btn" href="https://github.com/vinceservidad/full-page-screenshot">
+            View Source on GitHub
+          </a>
+        </div>
+        <div class="trust-strip">
+          <span><span class="check">✓</span> 100% local — nothing uploaded</span>
+          <span><span class="check">✓</span> No <code>chrome.debugger</code> needed</span>
+          <span><span class="check">✓</span> No <code>downloads</code> permission</span>
+          <span><span class="check">✓</span> Chrome 116+</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase" aria-label="Extension screenshots">
+      <div class="container">
+        <div class="tabs" role="tablist" aria-label="Screenshot views">
+          <button class="tab-btn" type="button" role="tab" aria-selected="true"
+            data-src="assets/screenshot-1-popup.png"
+            data-title="One-click popup"
+            data-desc="Switch between Full page, Visible area, and Select area — pick PNG or JPEG, preview tab or direct download.">
+            Popup
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false"
+            data-src="assets/screenshot-2-preview.png"
+            data-title="Preview tab"
+            data-desc="Inspect the stitched full-page image, click to zoom, copy to clipboard (⌘C / Ctrl+C) or download (⌘S / Ctrl+S).">
+            Preview &amp; Copy
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false"
+            data-src="assets/screenshot-3-select.png"
+            data-title="Select area"
+            data-desc="Drag a rectangle with live pixel dimensions — works over modal dialogs without closing open menus.">
+            Select Area
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false"
+            data-src="assets/screenshot-4-progress.png"
+            data-title="Live progress &amp; control"
+            data-desc="Track progress in the popup or toolbar badge. Press Esc to cancel, or Stop &amp; save on endless feeds.">
+            Live Progress
+          </button>
+        </div>
+
+        <div class="frame">
+          <img id="showcaseImg" src="assets/screenshot-1-popup.png" alt="Full Page Screenshot extension popup" width="1280" height="800" />
+          <div class="frame-caption">
+            <div>
+              <strong id="showcaseTitle">One-click popup</strong> —
+              <span id="showcaseDesc">Switch between Full page, Visible area, and Select area — pick PNG or JPEG, preview tab or direct download.</span>
+            </div>
+            <span>Default shortcut: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> / <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Y</kbd></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="block">
+      <div class="container">
+        <div class="section-head">
+          <h2>Three ways to capture</h2>
+          <p>Capture the whole page, just what's on screen, or an exact rectangle — with keyboard shortcuts for every mode.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="mode-badge">Full page</span>
+            <h3>Scrolls what actually scrolls</h3>
+            <p>Handles standard pages, inner app panels (dashboards, mail, web components, bottom-anchored chats), and large embedded iframes like the Shopify theme editor preview. Docs sidebars aren't mistaken for the page.</p>
+          </article>
+          <article class="card">
+            <span class="mode-badge">Visible area</span>
+            <h3>Instant or delayed capture</h3>
+            <p>Captures exactly what's on screen right now, with an optional 3, 5, or 10 second delay so you can open dropdown menus, popovers, or hover tooltips before the shutter fires.</p>
+          </article>
+          <article class="card">
+            <span class="mode-badge">Select area</span>
+            <h3>Precision region drag</h3>
+            <p>Drag a rectangle anywhere on the page with a live width × height readout. Works cleanly over modal dialogs and starts without dismissing open menus. Press <kbd>Esc</kbd> to cancel.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="block">
+      <div class="container">
+        <div class="section-head">
+          <h2>Engineered for real web pages</h2>
+          <p>Most screenshot tools break on modern sites. Full Page Screenshot handles the messy details automatically.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <h3>No repeating fixed elements</h3>
+            <p>Cookie bars, chat bubbles, side tabs, and floating buttons (including ones inside web components) are hidden mid-scroll so they don't stamp across every slice. Top headers appear once.</p>
+          </article>
+          <article class="card">
+            <h3>Smart sticky header trimming</h3>
+            <p>Detects sticky headers and footers from the DOM (including translucent/blurred ones) and by comparing adjacent slices, trimming only within the overlap so no content is lost.</p>
+          </article>
+          <article class="card">
+            <h3>Layout-shift correction</h3>
+            <p>When a header pins mid-scroll or a banner collapses above the viewport, overlap matching detects the shift and realigns slices cleanly.</p>
+          </article>
+          <article class="card">
+            <h3>Lazy images &amp; smooth scroll</h3>
+            <p>Gives lazy-loaded images time to decode, disables CSS smooth scrolling and scroll-snap, waits out JS scroll libraries, and hides macOS overlay scrollbars and resting hover states.</p>
+          </article>
+          <article class="card">
+            <h3>~40% fewer shots</h3>
+            <p>Steps adaptively (~80% of the viewport when nothing is pinned) instead of a rigid 50% overlap, and lets you hit <strong>Stop &amp; save</strong> early on infinite-scroll feeds.</p>
+          </article>
+          <article class="card">
+            <h3>Restores your page</h3>
+            <p>When capture finishes (or cancels), your exact scroll position across the page and inner containers, plus all styles and hidden elements, are restored.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="block">
+      <div class="container">
+        <div class="section-head">
+          <h2>Install in Chrome</h2>
+          <p>Download the latest release zip and load it in under a minute — no build step required.</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-num">1</div>
+            <h3>Download &amp; unzip</h3>
+            <p>Grab <code>full-page-screenshot-v2.0.1.zip</code> from <a href="https://github.com/vinceservidad/full-page-screenshot/releases/latest">GitHub Releases</a> and unzip it somewhere permanent.</p>
+          </li>
+          <li class="step">
+            <div class="step-num">2</div>
+            <h3>Enable Developer mode</h3>
+            <p>Open <code>chrome://extensions</code> in Chrome and toggle <strong>Developer mode</strong> in the top-right corner.</p>
+          </li>
+          <li class="step">
+            <div class="step-num">3</div>
+            <h3>Load unpacked</h3>
+            <p>Click <strong>Load unpacked</strong> and select the unzipped <code>full-page-screenshot</code> folder.</p>
+          </li>
+          <li class="step">
+            <div class="step-num">4</div>
+            <h3>Pin &amp; capture</h3>
+            <p>Pin the icon to your toolbar, open any page, and click it — or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> (<kbd>⌘</kbd><kbd>⇧</kbd><kbd>Y</kbd>).</p>
+          </li>
+        </ol>
+
+        <div class="install-footer">
+          <div>
+            <strong>Works on managed Chrome profiles:</strong> uses only <code>activeTab</code>, <code>scripting</code>, <code>storage</code>, and host access — no <code>chrome.debugger</code> banner and no <code>downloads</code> permission.
+          </div>
+          <a class="btn primary sm" href="https://github.com/vinceservidad/full-page-screenshot/releases/latest">Download v2.0.1</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="container">
+        <div class="privacy-box">
+          <div>
+            <h2>Private by design.</h2>
+            <p>Screenshots are processed and stored exclusively on your device. No accounts, no cloud uploads, no analytics, no tracking — and this site itself makes zero third-party network requests.</p>
+          </div>
+          <a class="btn" href="privacy.html">Read Privacy Policy →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <div>Full Page Screenshot · MIT License · Made by <a href="https://github.com/vinceservidad">Vincent Servidad</a></div>
+      <div class="foot-links">
+        <a href="https://github.com/vinceservidad/full-page-screenshot">GitHub Repo</a>
+        <a href="https://github.com/vinceservidad/full-page-screenshot/releases">Releases</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/vinceservidad/full-page-screenshot/issues">Report an Issue</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+    const img = document.getElementById("showcaseImg");
+    const titleEl = document.getElementById("showcaseTitle");
+    const descEl = document.getElementById("showcaseDesc");
+
+    function selectTab(btn) {
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === btn)));
+      img.src = btn.dataset.src;
+      img.alt = "Full Page Screenshot — " + btn.dataset.title;
+      titleEl.textContent = btn.dataset.title;
+      descEl.textContent = btn.dataset.desc;
+    }
+
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener("click", () => selectTab(btn));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          const next = tabs[(idx + 1) % tabs.length];
+          next.focus();
+          selectTab(next);
+        } else if (e.key === "ArrowLeft") {
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          prev.focus();
+          selectTab(prev);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
