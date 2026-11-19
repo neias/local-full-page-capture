@@ -54,7 +54,7 @@ Open source (MIT): https://github.com/vinceservidad/full-page-screenshot
 - Small promo tile (440×280): `promo-small-440x280.png`
 - Marquee (1400×560): optional, skipped
 
-**Official URL / Homepage URL:** https://github.com/vinceservidad/full-page-screenshot
+**Official URL / Homepage URL:** https://vinceservidad.github.io/full-page-screenshot/
 **Support URL:** https://github.com/vinceservidad/full-page-screenshot/issues
 
 ## Privacy practices tab
@@ -91,7 +91,7 @@ Capture screenshots of the current web page — the full scrollable page, the vi
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
 - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
-**Privacy policy URL:** https://github.com/vinceservidad/full-page-screenshot/blob/main/PRIVACY.md
+**Privacy policy URL:** https://vinceservidad.github.io/full-page-screenshot/privacy.html
 
 ## Distribution tab
 
