@@ -14,9 +14,9 @@ used under the MIT License.
   browser starts the download.
 - No analytics, telemetry, ads, accounts, remote code, or external network
   endpoints are included.
-- Fixed left/right navigation rails are retained in the first tile when an
-  inner scrolling panel is captured, then hidden on later tiles to avoid
-  repetition.
+- Full-page capture offers Automatic, Document only, and Scrolling panel modes.
+- Inner-panel captures stitch only the panel, then composite it into the first
+  full viewport so surrounding navigation appears exactly once.
 
 ## Permissions
 

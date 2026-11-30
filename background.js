@@ -769,13 +769,6 @@ function pagePrepScroll(useElement) {
       width: Math.max(0, Math.min(r.left + (el.clientLeft + el.clientWidth) * unit, viewW) - left),
       height: Math.max(0, Math.min(r.top + (el.clientTop + el.clientHeight) * unit, viewH) - top),
     };
-    // An app's main scroller often sits beside a fixed navigation rail. Keep
-    // the full viewport width so that surrounding navigation is present in
-    // the first tile instead of being cropped out with the panel boundary.
-    if (crop.width < viewW - 4) {
-      crop.left = 0;
-      crop.width = viewW;
-    }
     cut = Math.max(0, el.clientHeight * unit - crop.height);
   } else {
     window.scrollTo({ top: 0, left: window.scrollX, behavior: "instant" });
@@ -1327,6 +1320,63 @@ async function stitchTiles(cap, format, quality, onProgress) {
   return { blob, width: W, height: H, scale };
 }
 
+// Places the stitched scrolling panel back into the first full viewport.
+// Navigation/header chrome outside the panel is therefore drawn exactly once;
+// the remaining column below it is filled with the sampled shell background.
+async function composeWithShell(panel, shellBlob, crop, vw, format, quality) {
+  const shell = await createImageBitmap(shellBlob);
+  const panelBmp = await createImageBitmap(panel.blob);
+  const sourceScale = shell.width / vw;
+  const dev = deviceRect(crop, sourceScale, shell);
+  const baseScale = panel.scale;
+  const fullW = shell.width * baseScale;
+  const fullH = Math.max(shell.height * baseScale, dev.y * baseScale + panelBmp.height);
+  const fit = Math.min(1, MAX_DIM / fullW, MAX_DIM / fullH, Math.sqrt(MAX_AREA / (fullW * fullH)));
+  const totalScale = baseScale * fit;
+  const W = Math.max(1, Math.round(shell.width * totalScale));
+  const H = Math.max(1, Math.round(fullH * fit));
+  const canvas = new OffscreenCanvas(W, H);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    shell.close();
+    panelBmp.close();
+    throw new Error("This page is too large to compose into one image.");
+  }
+
+  // Sample a pixel outside the scrolling panel, preferring a side rail.
+  let sx = 1;
+  let sy = Math.max(1, Math.min(shell.height - 2, Math.floor(dev.y + dev.h / 2)));
+  if (dev.x >= 4) sx = Math.floor(dev.x / 2);
+  else if (dev.x + dev.w <= shell.width - 4) sx = Math.floor((dev.x + dev.w + shell.width) / 2);
+  else if (dev.y >= 4) {
+    sx = Math.floor(shell.width / 2);
+    sy = Math.floor(dev.y / 2);
+  }
+  const sample = new OffscreenCanvas(1, 1);
+  const sampleCtx = sample.getContext("2d");
+  sampleCtx.drawImage(shell, sx, sy, 1, 1, 0, 0, 1, 1);
+  const rgba = sampleCtx.getImageData(0, 0, 1, 1).data;
+  ctx.fillStyle = format === "jpeg" && rgba[3] === 0 ? "#fff" : `rgba(${rgba[0]},${rgba[1]},${rgba[2]},${rgba[3] / 255})`;
+  ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingQuality = "high";
+
+  const shellW = Math.max(1, Math.round(shell.width * totalScale));
+  const shellH = Math.max(1, Math.round(shell.height * totalScale));
+  ctx.drawImage(shell, 0, 0, shellW, shellH);
+  const panelX = Math.round(dev.x * totalScale);
+  const panelY = Math.round(dev.y * totalScale);
+  const panelW = Math.max(1, Math.round(panelBmp.width * fit));
+  const panelH = Math.max(1, Math.round(panelBmp.height * fit));
+  ctx.drawImage(panelBmp, panelX, panelY, panelW, panelH);
+  shell.close();
+  panelBmp.close();
+
+  const blob = await canvas.convertToBlob(
+    format === "jpeg" ? { type: "image/jpeg", quality } : { type: "image/png" }
+  );
+  return { blob, width: W, height: H, scale: totalScale };
+}
+
 async function encodeCrop(blob, crop, vw, format, quality) {
   const bmp = await createImageBitmap(blob);
   const dev = deviceRect(crop, bmp.width / vw, bmp);
@@ -1400,9 +1450,12 @@ async function runFull(j) {
     }
 
     let tgt = topTgt;
-    let useElement = probe.type === "element";
+    let useElement = j.strategy !== "document" && probe.type === "element";
     let frameMap = null; // set when scrolling inside an embedded frame
-    if (probe.type === "iframe") {
+    let strategyNote = null;
+    if (j.strategy === "document" && probe.type !== "document") {
+      strategyNote = "Document-only mode ignored inner scrolling regions.";
+    } else if (probe.type === "iframe") {
       const frame = await pickPreviewFrame(tab.id, probe);
       if (!frame) {
         const all = await chrome.permissions.contains({ origins: ["<all_urls>"] }).catch(() => true);
@@ -1427,12 +1480,16 @@ async function runFull(j) {
       } else {
         useElement = false;
       }
+    } else if (j.strategy === "panel" && probe.type === "document") {
+      strategyNote = "No dominant scrolling panel was found, so the document was captured.";
     }
     j.target = frameMap ? "embedded frame" : useElement ? "inner panel" : "page";
     await escAllFrames(tab.id, true);
 
-    const notes = [];
+    const notes = strategyNote ? [strategyNote] : [];
     let cap;
+    let shellBlob = null;
+    let shellGeo = null;
     try {
       const local = await exec(tgt, pagePrepScroll, [useElement]);
       if (!local) throw new Error("The page changed before the capture started — try again.");
@@ -1491,16 +1548,25 @@ async function runFull(j) {
         },
         geo
       );
+      if (j.strategy !== "document" && (useElement || frameMap) && cap.tiles[0]) {
+        shellBlob = cap.tiles[0].blob;
+        shellGeo = { crop: geo.crop, vw: geo.vw };
+      }
     } finally {
       await exec(tgt, pageRestoreScroll, [], 5000).catch(() => {});
       await escAllFrames(tab.id, false);
     }
 
     setProgress(82, "saving");
-    const out = await stitchTiles(cap, j.format, j.quality, (f) => {
+    let out = await stitchTiles(cap, j.format, j.quality, (f) => {
       if (j.cancelled) throw new Cancelled();
       setProgress(82 + f * 10, "saving");
     });
+    if (shellBlob && shellGeo) {
+      setProgress(94, "saving");
+      out = await composeWithShell(out, shellBlob, shellGeo.crop, shellGeo.vw, j.format, j.quality);
+      notes.unshift("Included surrounding navigation once.");
+    }
     if (j.target === "inner panel") notes.unshift("Captured the page's scrolling panel.");
     if (j.target === "embedded frame") notes.unshift("Captured the embedded frame.");
     if (out.scale < 0.999) {
@@ -1680,6 +1746,7 @@ async function begin(tab, raw = {}) {
   const j = {
     tab,
     mode: ["full", "visible", "selection"].includes(raw.mode) ? raw.mode : "full",
+    strategy: ["auto", "document", "panel"].includes(raw.strategy) ? raw.strategy : "auto",
     format: raw.format === "jpeg" ? "jpeg" : "png",
     quality: typeof raw.quality === "number" ? clamp(raw.quality, 0.5, 1) : 0.92,
     after: raw.after === "download" ? "download" : "preview",

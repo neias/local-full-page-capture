@@ -4,6 +4,8 @@ const formatSel = $("format");
 const afterSel = $("after");
 const delaySel = $("delay");
 const delayRow = $("delayRow");
+const strategySel = $("strategy");
+const strategyRow = $("strategyRow");
 const qualityRow = $("qualityRow");
 const quality = $("quality");
 const qualityVal = $("qualityVal");
@@ -61,6 +63,7 @@ function syncUI() {
   const running = RUNNING.includes(phase);
   qualityRow.hidden = formatSel.value !== "jpeg";
   delayRow.hidden = mode !== "visible";
+  strategyRow.hidden = mode !== "full";
   qualityVal.textContent = Math.round(parseFloat(quality.value) * 100) + "%";
   modeHint.textContent = MODE_META[mode].hint;
   modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
@@ -112,6 +115,7 @@ function render(state) {
 function currentOptions() {
   return {
     mode,
+    strategy: strategySel.value,
     format: formatSel.value,
     quality: parseFloat(quality.value),
     after: afterSel.value,
@@ -127,6 +131,7 @@ async function init() {
   const { options } = await chrome.storage.local.get(["options"]);
   if (options) {
     if (MODE_META[options.mode]) mode = options.mode;
+    if (["auto", "document", "panel"].includes(options.strategy)) strategySel.value = options.strategy;
     if (options.format) formatSel.value = options.format;
     if (options.quality != null) quality.value = options.quality;
     if (options.after) afterSel.value = options.after;
@@ -166,7 +171,7 @@ modeButtons.forEach((b) =>
     saveOptions();
   })
 );
-for (const el of [formatSel, afterSel, delaySel]) {
+for (const el of [formatSel, afterSel, delaySel, strategySel]) {
   el.addEventListener("change", () => {
     syncUI();
     saveOptions();
