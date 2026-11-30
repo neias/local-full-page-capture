@@ -769,6 +769,13 @@ function pagePrepScroll(useElement) {
       width: Math.max(0, Math.min(r.left + (el.clientLeft + el.clientWidth) * unit, viewW) - left),
       height: Math.max(0, Math.min(r.top + (el.clientTop + el.clientHeight) * unit, viewH) - top),
     };
+    // An app's main scroller often sits beside a fixed navigation rail. Keep
+    // the full viewport width so that surrounding navigation is present in
+    // the first tile instead of being cropped out with the panel boundary.
+    if (crop.width < viewW - 4) {
+      crop.left = 0;
+      crop.width = viewW;
+    }
     cut = Math.max(0, el.clientHeight * unit - crop.height);
   } else {
     window.scrollTo({ top: 0, left: window.scrollX, behavior: "instant" });
@@ -842,6 +849,14 @@ async function pageScrollTo(target, opts) {
       if (el && holds(e, el)) return;
       const r = e.getBoundingClientRect();
       if (r.width * r.height > vw * vh * 0.6) return; // backgrounds, app shells
+      // Keep a fixed left/right navigation rail in the first tile. It is
+      // hidden with the other fixed elements on later tiles, so it appears
+      // once rather than being repeated down the stitched image.
+      const sideRail =
+        r.height >= vh * 0.5 &&
+        r.width <= vw * 0.45 &&
+        (r.left <= 3 || r.right >= vw - 3);
+      if (belowY != null && sideRail) return;
       if (belowY != null && r.bottom <= belowY) return;
       st.hidden.push([e, e.style.getPropertyValue("visibility"), e.style.getPropertyPriority("visibility")]);
       st.hiddenSet.add(e);

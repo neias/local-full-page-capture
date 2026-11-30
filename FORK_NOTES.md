@@ -14,6 +14,9 @@ used under the MIT License.
   browser starts the download.
 - No analytics, telemetry, ads, accounts, remote code, or external network
   endpoints are included.
+- Fixed left/right navigation rails are retained in the first tile when an
+  inner scrolling panel is captured, then hidden on later tiles to avoid
+  repetition.
 
 ## Permissions
 
