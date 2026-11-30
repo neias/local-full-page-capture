@@ -1,0 +1,33 @@
+# Local Full Page Capture
+
+Privacy-focused fork of
+[`vinceservidad/full-page-screenshot`](https://github.com/vinceservidad/full-page-screenshot),
+used under the MIT License.
+
+## Security changes
+
+- Replaced permanent `<all_urls>` host access with an optional permission.
+- Cross-origin embedded-frame access is disabled by default and can be granted
+  or revoked explicitly from the popup.
+- Captures are deleted from IndexedDB as soon as the preview loads.
+- Direct-download captures are deleted from IndexedDB immediately after the
+  browser starts the download.
+- No analytics, telemetry, ads, accounts, remote code, or external network
+  endpoints are included.
+
+## Permissions
+
+- `activeTab`: temporary access to the tab on which the user invokes capture.
+- `scripting`: measure and scroll the selected page or internal panel.
+- `storage`: store preferences and transient capture hand-off state.
+- Optional `<all_urls>`: only needed for cross-origin embedded frames.
+
+## Install locally
+
+1. Extract the ZIP to a permanent folder.
+2. Open `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the extracted folder containing
+   `manifest.json`.
+
+Keep embedded-frame access disabled unless a specific page requires it.

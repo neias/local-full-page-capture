@@ -2,7 +2,7 @@
 
 _Last updated: September 27, 2026_
 
-Full Page Screenshot is a Chrome extension that captures screenshots of the
+Local Full Page Capture is a Chrome extension that captures screenshots of the
 web page you're viewing. It is designed to work entirely on your device.
 
 ## What it collects
@@ -14,11 +14,10 @@ developer or any third party.
 
 ## What it stores on your device
 
-- **Screenshots you take** are processed locally in your browser. The five
-  most recent captures are kept in the extension's own local storage
-  (IndexedDB) so the preview tab can show them; older ones are deleted
-  automatically. Files you download are saved by Chrome to your Downloads
-  folder.
+- **Screenshots you take** are processed locally in your browser. A capture is
+  placed briefly in the extension's IndexedDB only to hand it to the preview
+  tab, then deleted as soon as the preview loads. Direct downloads are deleted
+  from IndexedDB immediately after Chrome starts the download.
 - **Your settings** (capture mode, image format and quality, delay, what
   happens after a capture) are kept in `chrome.storage.local`.
 - **The result of the last capture** (for example an error message) is kept
@@ -30,9 +29,9 @@ extension.
 
 ## Permissions
 
-- **activeTab** and **host access** — to capture the page you ask it to
-  capture, including scrolling it and, on sites that show a page inside an
-  embedded frame, reaching that frame.
+- **activeTab** — to capture the page you explicitly invoke the extension on.
+- **Optional host access** — disabled by default and requested only when you
+  choose to enable cross-origin embedded-frame capture.
 - **scripting** — to run short-lived code in that page to scroll it, measure
   its layout, hide repeating fixed elements during the capture, show the
   area-selection overlay, and restore the page afterwards.

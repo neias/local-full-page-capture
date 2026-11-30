@@ -1,17 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Full Page Screenshot",
-  "version": "2.0.1",
-  "description": "True full-page screenshots of any web page: the whole page, the visible area, or a selected region. Copy or save them.",
+  "name": "Local Full Page Capture",
+  "version": "0.1.0",
+  "description": "Privacy-first full-page screenshots processed only on your device.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["<all_urls>"],
+  "optional_host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Full Page Screenshot",
+    "default_title": "Local Full Page Capture",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

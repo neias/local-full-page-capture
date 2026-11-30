@@ -5,7 +5,7 @@
 
 const FPS_DB_NAME = "fps-captures";
 const FPS_STORE = "captures";
-const FPS_KEEP = 5; // newest captures kept for re-opening a preview tab
+const FPS_KEEP = 1; // transient hand-off only; the viewer deletes after loading
 
 function fpsOpenDb() {
   return new Promise((resolve, reject) => {
@@ -46,6 +46,10 @@ function fpsPutCapture(record) {
 
 function fpsGetCapture(id) {
   return fpsTx("readonly", (store) => fpsReq(store.get(id)));
+}
+
+function fpsDeleteCapture(id) {
+  return fpsTx("readwrite", (store) => fpsReq(store.delete(id)));
 }
 
 // Drop everything but the newest FPS_KEEP captures.

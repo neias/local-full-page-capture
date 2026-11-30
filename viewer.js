@@ -83,8 +83,12 @@ async function load() {
     return showMissing("Couldn't read the screenshot: " + ((e && e.message) || e));
   }
   if (!record) {
-    return showMissing("This screenshot is no longer available — only the 5 most recent captures are kept.");
+    return showMissing("This screenshot is no longer available. Captures are not retained after the preview opens.");
   }
+
+  // The Blob is now held in this page's memory. Remove the IndexedDB copy so
+  // sensitive captures are not retained after the preview is closed.
+  await fpsDeleteCapture(id).catch(() => {});
 
   objectUrl = URL.createObjectURL(record.blob);
   shot.src = objectUrl;

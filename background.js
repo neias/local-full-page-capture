@@ -1394,7 +1394,7 @@ async function runFull(j) {
         throw new Error(
           all
             ? "The embedded frame on this page can't be scrolled by extensions. Open it in its own tab and capture it there."
-            : "Site access is limited, so the extension can't reach the embedded frame. Set Site access to “On all sites” in chrome://extensions → Details."
+            : "Embedded-frame access is disabled. Open the extension popup, enable it, then try again."
         );
       }
       const frameTgt = target(tab.id, frame.frameId, frame.documentId);
@@ -1615,12 +1615,13 @@ async function deliver(j, out) {
       } catch (_) {}
     }
     if (saved) {
+      await fpsDeleteCapture(id).catch(() => {});
       return {
         message: [
           "Download started. If nothing appears, Chrome may be asking to allow multiple downloads for this site (address bar).",
           ...notes,
         ].join(" "),
-        previewId: id,
+        previewId: null,
       };
     }
     notes.push(

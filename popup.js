@@ -16,6 +16,7 @@ const barWrap = $("barWrap");
 const modeHint = $("modeHint");
 const modeButtons = Array.from(document.querySelectorAll(".modes button"));
 const previewLink = $("openPreview");
+const frameAccessBtn = $("frameAccess");
 
 const RUNNING = ["starting", "capturing", "saving", "selecting", "waiting"];
 
@@ -132,6 +133,7 @@ async function init() {
     if (options.delay != null) delaySel.value = String(options.delay);
   }
   syncUI();
+  await syncFrameAccess();
   try {
     const res = await chrome.runtime.sendMessage({ type: "GET_STATUS" });
     if (live) return;
@@ -141,6 +143,21 @@ async function init() {
     render(null);
   }
 }
+
+async function syncFrameAccess() {
+  const enabled = await chrome.permissions.contains({ origins: ["<all_urls>"] }).catch(() => false);
+  frameAccessBtn.textContent = enabled ? "Disable embedded-frame access" : "Enable embedded-frame access";
+  frameAccessBtn.dataset.enabled = String(enabled);
+}
+
+frameAccessBtn.addEventListener("click", async () => {
+  const enabled = frameAccessBtn.dataset.enabled === "true";
+  const ok = enabled
+    ? await chrome.permissions.remove({ origins: ["<all_urls>"] })
+    : await chrome.permissions.request({ origins: ["<all_urls>"] });
+  if (!ok && !enabled) setStatus("Embedded-frame access was not granted.", "err");
+  await syncFrameAccess();
+});
 
 modeButtons.forEach((b) =>
   b.addEventListener("click", () => {
