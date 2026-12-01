@@ -1484,8 +1484,6 @@ async function runFull(j) {
       } else {
         useElement = false;
       }
-    } else if (j.strategy === "panel" && probe.type === "document") {
-      strategyNote = "No dominant scrolling panel was found, so the document was captured.";
     }
     j.target = frameMap ? "embedded frame" : useElement ? "inner panel" : "page";
     await escAllFrames(tab.id, true);
@@ -1754,7 +1752,7 @@ async function begin(tab, raw = {}) {
   const j = {
     tab,
     mode: ["full", "visible", "selection"].includes(raw.mode) ? raw.mode : "full",
-    strategy: ["auto", "document", "panel"].includes(raw.strategy) ? raw.strategy : "auto",
+    strategy: raw.strategy === "document" ? "document" : "auto",
     format: raw.format === "jpeg" ? "jpeg" : "png",
     quality: typeof raw.quality === "number" ? clamp(raw.quality, 0.5, 1) : 0.92,
     after: raw.after === "download" ? "download" : "preview",

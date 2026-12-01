@@ -127,7 +127,8 @@ async function init() {
   const { options } = await chrome.storage.local.get(["options"]);
   if (options) {
     if (MODE_META[options.mode]) mode = options.mode;
-    if (["auto", "document", "panel"].includes(options.strategy)) strategySel.value = options.strategy;
+    // A saved "panel" (removed in 0.2.2: it behaved like "auto") falls back to the default.
+    if (["auto", "document"].includes(options.strategy)) strategySel.value = options.strategy;
     if (options.format) formatSel.value = options.format;
     if (options.quality != null) quality.value = options.quality;
     if (options.after) afterSel.value = options.after;

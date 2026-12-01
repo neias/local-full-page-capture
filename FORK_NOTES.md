@@ -20,7 +20,9 @@ used under the MIT License.
   page can't cancel it.
 - No analytics, telemetry, ads, accounts, remote code, or external network
   endpoints are included.
-- Full-page capture offers Automatic, Document only, and Scrolling panel modes.
+- Full-page capture offers Automatic and Document only modes. (A separate
+  "Scrolling panel" mode existed in 0.2.0–0.2.1 but behaved exactly like
+  Automatic, so it was removed in 0.2.2.)
 - Inner-panel captures stitch only the panel, then composite it into the first
   full viewport so surrounding navigation appears exactly once.
 
