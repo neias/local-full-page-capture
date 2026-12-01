@@ -7,7 +7,16 @@
 .vscode/
 .idea/
 
-# Packed builds for the Web Store
+# Build output (scripts/build.ps1)
+dist/
+
+# Signing key — never commit; losing it changes the extension ID
+keys/
+*.pem
+
+# Packed builds
 *.zip
 *.crx
-*.pem
+
+# Throwaway Chrome profile used for manual testing
+.chrome-profile/

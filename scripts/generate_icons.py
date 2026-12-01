@@ -2,7 +2,9 @@
 """Generate the extension's PNG icons (no third-party deps).
 
 Draws a rounded indigo tile with a white camera "lens" ring and a cyan
-center, at every size Chrome asks for. Run:  python3 generate_icons.py
+center, at every size Chrome asks for. Run from anywhere:
+    python3 scripts/generate_icons.py
+Writes extension/icons/icon{16,32,48,128}.png and store/icon-128.png.
 """
 import os
 import struct
@@ -88,12 +90,14 @@ def padded(n, inner):
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    icons = os.path.join(root, "extension", "icons")
+    os.makedirs(icons, exist_ok=True)
     for n in (16, 32, 48, 128):
-        write_png(os.path.join(here, f"icon{n}.png"), n, make_icon(n))
-        print(f"wrote icon{n}.png")
+        write_png(os.path.join(icons, f"icon{n}.png"), n, make_icon(n))
+        print(f"wrote extension/icons/icon{n}.png")
     # Chrome Web Store listing icon: 96 px artwork + 16 px transparent padding.
-    store = os.path.join(os.path.dirname(here), "store")
+    store = os.path.join(root, "store")
     os.makedirs(store, exist_ok=True)
     write_png(os.path.join(store, "icon-128.png"), 128, padded(128, 96))
     print("wrote store/icon-128.png")

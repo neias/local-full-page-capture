@@ -87,20 +87,36 @@ extension's reload icon in `chrome://extensions`.
 
 ### From source
 
-Clone the repo and load its folder the same way (steps 2–4). After editing
-files, click the reload icon. The icons are already included;
-`python3 icons/generate_icons.py` only regenerates them.
+Clone the repo and load the **`extension/`** folder the same way (steps 2–4).
+After editing files, click the reload icon. The icons are already included;
+`python3 scripts/generate_icons.py` only regenerates them.
+
+To package a release: `powershell -File scripts/build.ps1` writes
+`dist/local-full-page-capture-<version>/` and a `.zip`; add `-Crx` to also
+sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
+
+## Project layout
+
+| Path                    | Role                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `extension/`            | The extension itself — load this folder unpacked                          |
+| `docs/`                 | GitHub Pages landing page and privacy page                                |
+| `store/`                | Chrome Web Store listing text and images                                  |
+| `scripts/`              | `build.ps1` (packaging), `generate_icons.py`                              |
+| `dist/` *(ignored)*     | Build output                                                              |
+| `keys/` *(ignored)*     | `.crx` signing key — keep a backup, it fixes the extension ID             |
+| `.chrome-profile/` *(ignored)* | Throwaway Chrome profile for manual testing                        |
 
 ## How it works
 
-| File                    | Role                                                                      |
+| File (in `extension/`)  | Role                                                                      |
 | ----------------------- | ------------------------------------------------------------------------- |
 | `manifest.json`         | MV3 manifest, permissions, action popup, keyboard commands                |
 | `background.js`         | Service worker: capture logic, stitching, and small page-injected helpers |
 | `idb.js`                | IndexedDB hand-off of finished images to the preview tab (keeps last 5)   |
 | `popup.html/js`         | Mode/format/delay options, progress, Stop & save / Cancel                 |
 | `viewer.html/js`        | Preview tab: Copy to clipboard and Download                               |
-| `icons/`                | Toolbar icons + generator script                                          |
+| `icons/`                | Toolbar icons                                                             |
 
 ## Notes & limitations
 
