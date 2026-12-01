@@ -82,23 +82,23 @@ function updateBadge(s) {
   const set = (text, color, title) => {
     chrome.action.setBadgeText({ text }).catch(() => {});
     if (color) chrome.action.setBadgeBackgroundColor({ color }).catch(() => {});
-    chrome.action.setTitle({ title: title || "Full Page Screenshot" }).catch(() => {});
+    chrome.action.setTitle({ title: title || "Local Full Page Capture" }).catch(() => {});
   };
   switch (s.phase) {
     case "capturing":
     case "saving":
       return set(`${s.percent || 0}%`, "#6366f1");
     case "selecting":
-      return set("SEL", "#6366f1", "Full Page Screenshot — drag on the page to select (Esc cancels)");
+      return set("SEL", "#6366f1", "Local Full Page Capture — drag on the page to select (Esc cancels)");
     case "waiting":
-      return set(String(s.seconds), "#6366f1", "Full Page Screenshot — capturing in " + s.seconds + " s");
+      return set(String(s.seconds), "#6366f1", "Local Full Page Capture — capturing in " + s.seconds + " s");
     case "done":
       set("✓", "#16a34a");
       badgeTimer = setTimeout(() => set(""), 4000);
       return;
     case "error":
       // Stays until the popup has shown the message (or the next capture).
-      return set("!", "#dc2626", "Full Page Screenshot — " + s.message);
+      return set("!", "#dc2626", "Local Full Page Capture — " + s.message);
     default:
       return set("");
   }
@@ -1727,7 +1727,7 @@ async function run(j) {
   } catch (e) {
     if (e instanceof Cancelled) setState({ phase: "cancelled", message: "Capture cancelled." });
     else {
-      console.error("Full Page Screenshot:", e);
+      console.error("Local Full Page Capture:", e);
       setState({ phase: "error", message: friendlyError(e) });
     }
   } finally {

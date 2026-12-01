@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Local Full Page Capture",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Privacy-first full-page screenshots processed only on your device.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "storage"],
