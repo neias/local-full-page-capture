@@ -17,7 +17,6 @@ const bar = $("bar");
 const barWrap = $("barWrap");
 const modeHint = $("modeHint");
 const modeButtons = Array.from(document.querySelectorAll(".modes button"));
-const previewLink = $("openPreview");
 const frameAccessBtn = $("frameAccess");
 
 const RUNNING = ["starting", "capturing", "saving", "selecting", "waiting"];
@@ -26,7 +25,6 @@ let mode = "full";
 let phase = "idle";
 let jobMode = null; // mode of the capture the worker is running
 let live = false; // a live state arrived, so a slower GET_STATUS reply is stale
-let previewId = null;
 let blocked = null;
 
 const MODE_META = {
@@ -107,8 +105,6 @@ function render(state) {
   else if (phase === "cancelled") setStatus((state.message || "Cancelled.") + tail, blocked ? "err" : "");
   else if (blocked) setStatus(blocked, "err");
   else setStatus("");
-  previewId = phase === "done" ? state.previewId || null : null;
-  previewLink.hidden = !previewId;
   syncUI();
 }
 
@@ -228,11 +224,6 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     chrome.runtime.sendMessage({ type: "CANCEL_CAPTURE" }).catch(() => {});
   }
-});
-
-previewLink.addEventListener("click", (e) => {
-  e.preventDefault();
-  if (previewId) chrome.tabs.create({ url: chrome.runtime.getURL(`viewer.html?id=${encodeURIComponent(previewId)}`) });
 });
 
 $("shortcuts").addEventListener("click", (e) => {

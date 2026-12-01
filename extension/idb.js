@@ -52,6 +52,10 @@ function fpsDeleteCapture(id) {
   return fpsTx("readwrite", (store) => fpsReq(store.delete(id)));
 }
 
+function fpsClearCaptures() {
+  return fpsTx("readwrite", (store) => fpsReq(store.clear()));
+}
+
 // Drop everything but the newest FPS_KEEP captures.
 function fpsPruneCaptures() {
   return fpsTx("readwrite", async (store) => {

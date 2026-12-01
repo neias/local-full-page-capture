@@ -12,6 +12,12 @@ used under the MIT License.
 - Captures are deleted from IndexedDB as soon as the preview loads.
 - Direct-download captures are deleted from IndexedDB immediately after the
   browser starts the download.
+- Direct downloads use a detached link that is never inserted into the page,
+  so the page's scripts can't observe it and read the image's blob URL.
+- Leftover captures (a preview that never loaded) are cleared when the browser
+  starts and when the extension is installed or updated.
+- The area-selection overlay listens on per-capture random event names, so the
+  page can't cancel it.
 - No analytics, telemetry, ads, accounts, remote code, or external network
   endpoints are included.
 - Full-page capture offers Automatic, Document only, and Scrolling panel modes.

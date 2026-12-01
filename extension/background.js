@@ -233,16 +233,16 @@ function pageSaveRaw(base64, mime, filename) {
   try {
     a.href = url;
     a.download = filename;
-    a.style.display = "none";
-    // Keep page-level click handlers (SPA routers) from swallowing the click.
-    a.addEventListener("click", (e) => e.stopImmediatePropagation());
-    (document.body || document.documentElement).appendChild(a);
+    // The anchor is never inserted into the page: a connected node would be
+    // visible to the page's own scripts (MutationObserver), which could read
+    // the screenshot through the blob URL. A detached anchor still downloads
+    // in Chrome, and its click event never reaches page-level handlers.
     a.click();
-    a.remove();
   } catch (_) {
     URL.revokeObjectURL(url);
     return false;
   }
+  // Long enough for Chrome to read the blob for a large download.
   setTimeout(() => URL.revokeObjectURL(url), 60000);
   return true;
 }
@@ -252,7 +252,11 @@ function pageSaveRaw(base64, mime, filename) {
 // screenshot, so the element under the pointer doesn't turn :hover. The rect
 // is in layout-viewport CSS px as captured (pinch zoom applied), with the
 // viewport width it was measured against.
-function pageSelectRegion(timeoutMs) {
+// `token` makes the window event names unguessable, so the page's own scripts
+// can't cancel the selection or pull the overlay early.
+function pageSelectRegion(timeoutMs, token) {
+  const CANCEL_EVENT = "__fps_cancel_selection_" + token;
+  const REMOVE_EVENT = "__fps_remove_overlay_" + token;
   return new Promise((resolve) => {
     const XHTML = "http://www.w3.org/1999/xhtml";
     if (!document.documentElement || document.documentElement.namespaceURI !== XHTML) {
@@ -405,7 +409,7 @@ function pageSelectRegion(timeoutMs) {
         window.removeEventListener(t, onPointer, true);
         host.removeEventListener(t, onPointer, true);
       }
-      window.removeEventListener("__fps_remove_overlay", teardown);
+      window.removeEventListener(REMOVE_EVENT, teardown);
       host.remove();
     };
     let removeTimer = 0;
@@ -414,7 +418,7 @@ function pageSelectRegion(timeoutMs) {
       done = true;
       clearTimeout(timer);
       window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("__fps_cancel_selection", onCancel);
+      window.removeEventListener(CANCEL_EVENT, onCancel);
       window.removeEventListener("pagehide", onCancel);
       if (!val) {
         teardown();
@@ -425,7 +429,7 @@ function pageSelectRegion(timeoutMs) {
       layer.classList.add("done");
       box.style.display = "none";
       hint.style.display = "none";
-      window.addEventListener("__fps_remove_overlay", teardown);
+      window.addEventListener(REMOVE_EVENT, teardown);
       removeTimer = setTimeout(teardown, 4000);
       frame().then(frame).then(() => setTimeout(() => resolve({ rect: val }), 30));
     };
@@ -443,20 +447,20 @@ function pageSelectRegion(timeoutMs) {
       host.addEventListener(t, onPointer, true);
     }
     window.addEventListener("keydown", onKey, true);
-    window.addEventListener("__fps_cancel_selection", onCancel);
+    window.addEventListener(CANCEL_EVENT, onCancel);
     // Navigating away (or into the back/forward cache) ends the selection.
     window.addEventListener("pagehide", onCancel);
   });
 }
 
-function pageCancelSelection() {
-  window.dispatchEvent(new Event("__fps_cancel_selection"));
-  window.dispatchEvent(new Event("__fps_remove_overlay"));
+function pageCancelSelection(token) {
+  window.dispatchEvent(new Event("__fps_cancel_selection_" + token));
+  window.dispatchEvent(new Event("__fps_remove_overlay_" + token));
   return true;
 }
 
-function pageRemoveOverlay() {
-  window.dispatchEvent(new Event("__fps_remove_overlay"));
+function pageRemoveOverlay(token) {
+  window.dispatchEvent(new Event("__fps_remove_overlay_" + token));
   return true;
 }
 
@@ -1617,7 +1621,12 @@ async function runSelection(j) {
     const aborted = new Promise((resolve) => {
       j.abortSelection = () => resolve({ cancelled: true });
     });
-    const selection = exec(target(j.tab.id), pageSelectRegion, [SELECTION_TIMEOUT], SELECTION_TIMEOUT + 15000).catch(
+    const selection = exec(
+      target(j.tab.id),
+      pageSelectRegion,
+      [SELECTION_TIMEOUT, j.selectionToken],
+      SELECTION_TIMEOUT + 15000
+    ).catch(
       (e) => (/stopped responding/.test(errText(e)) ? { cancelled: true } : { error: e })
     );
     res = await Promise.race([selection, aborted]);
@@ -1636,7 +1645,7 @@ async function runSelection(j) {
     await assertStillCapturable(j);
     shot = await dataUrlToBlob(await captureVisible(j.tab.windowId));
   } finally {
-    exec(target(j.tab.id), pageRemoveOverlay, [], 5000).catch(() => {});
+    exec(target(j.tab.id), pageRemoveOverlay, [j.selectionToken], 5000).catch(() => {});
   }
   setProgress(70, "saving");
   const out = await encodeCrop(shot, res.rect, res.rect.vw, j.format, j.quality);
@@ -1702,7 +1711,6 @@ async function deliver(j, out) {
           "Download started. If nothing appears, Chrome may be asking to allow multiple downloads for this site (address bar).",
           ...notes,
         ].join(" "),
-        previewId: null,
       };
     }
     notes.push(
@@ -1723,7 +1731,7 @@ async function run(j) {
       j.mode === "visible" ? await runVisible(j) : j.mode === "selection" ? await runSelection(j) : await runFull(j);
     if (j.cancelled) throw new Cancelled();
     const res = await deliver(j, out);
-    setState({ phase: "done", percent: 100, message: res.message, previewId: res.previewId });
+    setState({ phase: "done", percent: 100, message: res.message });
   } catch (e) {
     if (e instanceof Cancelled) setState({ phase: "cancelled", message: "Capture cancelled." });
     else {
@@ -1755,6 +1763,7 @@ async function begin(tab, raw = {}) {
     stopEarly: false,
     selecting: false,
     abortSelection: null,
+    selectionToken: crypto.randomUUID(),
     target: null,
   };
   job = j;
@@ -1773,7 +1782,7 @@ function cancel() {
   if (!job) return;
   job.cancelled = true;
   if (job.selecting) {
-    exec(target(job.tab.id), pageCancelSelection).catch(() => {});
+    exec(target(job.tab.id), pageCancelSelection, [job.selectionToken]).catch(() => {});
     if (job.abortSelection) job.abortSelection();
   }
 }
@@ -1837,6 +1846,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 });
+
+// A capture whose preview never loaded (worker stopped, tab creation failed)
+// would otherwise sit in IndexedDB until the next capture. Nothing can still be
+// waiting for it after a browser restart or an extension update.
+function clearLeftoverCaptures() {
+  fpsClearCaptures().catch(() => {});
+}
+chrome.runtime.onStartup.addListener(clearLeftoverCaptures);
+chrome.runtime.onInstalled.addListener(clearLeftoverCaptures);
 
 const COMMAND_MODES = {
   "capture-full-page": "full",
