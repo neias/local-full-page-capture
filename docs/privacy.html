@@ -115,7 +115,7 @@
   <main>
     <article class="doc">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: September 27, 2026</p>
+      <p class="updated">Last updated: December 1, 2026</p>
 
       <p>
         Local Full Page Capture is a Chrome extension that captures screenshots of the web page you're viewing. It is designed to work entirely on your device.
@@ -129,10 +129,10 @@
       <h2>What it stores on your device</h2>
       <ul>
         <li>
-          <strong>Screenshots you take</strong> are processed locally in your browser. The five most recent captures are kept in the extension's own local storage (IndexedDB) so the preview tab can show them; older ones are deleted automatically. Files you download are saved by Chrome to your Downloads folder.
+          <strong>Screenshots you take</strong> are processed locally in your browser. A capture is placed briefly in the extension's own local storage (IndexedDB) only to hand it to the preview tab, and is deleted as soon as the preview loads. With “Save straight to Downloads” it is deleted as soon as Chrome starts the download. Anything left over (for example if the preview never opened) is cleared when the browser starts. Files you download are saved by Chrome to your Downloads folder.
         </li>
         <li>
-          <strong>Your settings</strong> (capture mode, image format and quality, delay, what happens after a capture) are kept in <code>chrome.storage.local</code>.
+          <strong>Your settings</strong> (capture mode, full-page behavior, image format and quality, delay, what happens after a capture) are kept in <code>chrome.storage.local</code>.
         </li>
         <li>
           <strong>The result of the last capture</strong> (for example an error message) is kept briefly in <code>chrome.storage.session</code>, which Chrome clears when the browser closes.
@@ -143,7 +143,10 @@
       <h2>Permissions</h2>
       <ul>
         <li>
-          <strong>activeTab</strong> and <strong>host access</strong> — to capture the page you ask it to capture, including scrolling it and, on sites that show a page inside an embedded frame, reaching that frame.
+          <strong>activeTab</strong> — to capture the page you explicitly invoke the extension on.
+        </li>
+        <li>
+          <strong>Optional host access</strong> — disabled by default and requested only when you choose to enable embedded-frame access in the popup, for pages that show their content inside a cross-origin embedded frame. You can turn it off again from the same button.
         </li>
         <li>
           <strong>scripting</strong> — to run short-lived code in that page to scroll it, measure its layout, hide repeating fixed elements during the capture, show the area-selection overlay, and restore the page afterwards.

@@ -1,6 +1,6 @@
 # Privacy Policy — Local Full Page Capture
 
-_Last updated: September 27, 2026_
+_Last updated: December 1, 2026_
 
 Local Full Page Capture is a Chrome extension that captures screenshots of the
 web page you're viewing. It is designed to work entirely on your device.
@@ -17,8 +17,11 @@ developer or any third party.
 - **Screenshots you take** are processed locally in your browser. A capture is
   placed briefly in the extension's IndexedDB only to hand it to the preview
   tab, then deleted as soon as the preview loads. Direct downloads are deleted
-  from IndexedDB immediately after Chrome starts the download.
-- **Your settings** (capture mode, image format and quality, delay, what
+  from IndexedDB immediately after Chrome starts the download. Anything left
+  over (for example if the preview never opened) is cleared when the browser
+  starts.
+- **Your settings** (capture mode, full-page behavior, image format and
+  quality, delay, what
   happens after a capture) are kept in `chrome.storage.local`.
 - **The result of the last capture** (for example an error message) is kept
   briefly in `chrome.storage.session`, which Chrome clears when the browser

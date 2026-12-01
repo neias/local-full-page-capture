@@ -8,9 +8,15 @@ editors that show the page in an embedded frame — then lets you copy or save i
 
 **[⬇ Download the latest release](https://github.com/neias/local-full-page-capture/releases/latest)** — see [Install](#install).
 
-It works with only `activeTab`, `scripting`, `storage` and host access: no
+It works with only `activeTab`, `scripting` and `storage`: no
 `chrome.debugger` (which managed Chrome profiles often block) and no
-`downloads` permission.
+`downloads` permission. Host access (`<all_urls>`) is **optional** and off by
+default; it is only needed to capture a page shown inside a cross-origin
+embedded frame, and the popup has a button to grant or revoke it.
+
+Captures never leave your device and are not kept: the image is handed to the
+preview tab through IndexedDB and deleted as soon as the preview loads (or as
+soon as a direct download starts).
 
 ## Capture modes
 
@@ -19,6 +25,10 @@ It works with only `activeTab`, `scripting`, `storage` and host access: no
   panels — or a large embedded iframe such as the Shopify theme editor
   preview), captures one viewport at a time and stitches them into one image.
   A docs site's scrollable sidebar won't be mistaken for the page.
+  The popup's **Full-page behavior** option picks what to scroll:
+  *Automatic* (recommended) or *Document only* (ignore inner scrolling
+  regions). When an inner panel or embedded frame is captured, the
+  surrounding navigation is drawn once around the stitched panel.
 - **Visible area** — what's on screen right now, with an optional 3–10 s delay
   so you can open a menu or tooltip first.
 - **Select area** — drag a rectangle on the page; the size is shown while you
@@ -91,6 +101,9 @@ Clone the repo and load the **`extension/`** folder the same way (steps 2–4).
 After editing files, click the reload icon. The icons are already included;
 `python3 scripts/generate_icons.py` only regenerates them.
 
+Unit tests for the stitching logic (Node 18+, no dependencies):
+`node --test tests/`.
+
 To package a release: `powershell -File scripts/build.ps1` writes
 `dist/local-full-page-capture-<version>/` and a `.zip`; add `-Crx` to also
 sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
@@ -103,6 +116,7 @@ sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
 | `docs/`                 | GitHub Pages landing page and privacy page                                |
 | `store/`                | Chrome Web Store listing text and images                                  |
 | `scripts/`              | `build.ps1` (packaging), `generate_icons.py`                              |
+| `tests/`                | Node unit tests for tiling and stitching                                  |
 | `dist/` *(ignored)*     | Build output                                                              |
 | `keys/` *(ignored)*     | `.crx` signing key — keep a backup, it fixes the extension ID             |
 | `.chrome-profile/` *(ignored)* | Throwaway Chrome profile for manual testing                        |
@@ -113,7 +127,7 @@ sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
 | ----------------------- | ------------------------------------------------------------------------- |
 | `manifest.json`         | MV3 manifest, permissions, action popup, keyboard commands                |
 | `background.js`         | Service worker: capture logic, stitching, and small page-injected helpers |
-| `idb.js`                | IndexedDB hand-off of finished images to the preview tab (keeps last 5)   |
+| `idb.js`                | Transient IndexedDB hand-off of finished images to the preview tab        |
 | `popup.html/js`         | Mode/format/delay options, progress, Stop & save / Cancel                 |
 | `viewer.html/js`        | Preview tab: Copy to clipboard and Download                               |
 | `icons/`                | Toolbar icons                                                             |
@@ -133,8 +147,8 @@ sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
 - Wide pages that scroll horizontally are captured at viewport width.
 - With **Save straight to Downloads**, a second capture of the same page can
   trigger Chrome's “download multiple files” prompt in the address bar; allow
-  it once per site. Every capture is also kept for the preview (last 5), so
-  the popup's **Open preview** link works even if a download was blocked.
+  it once per site. If the page blocks the download (or the tab was closed),
+  the capture opens in the preview tab instead.
 - Sticky sidebars (`position: sticky`, not full width) can still repeat down
   the image; fixed ones are handled.
 
