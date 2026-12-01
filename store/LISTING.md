@@ -5,8 +5,8 @@ this folder.
 
 ## Package
 
-Upload `full-page-screenshot-<version>-webstore.zip` (manifest at the zip root;
-built from the repo, not committed).
+Upload `dist/local-full-page-capture-<version>.zip` (manifest at the zip root;
+built with `scripts/build.ps1`, not committed).
 
 ## Store listing tab
 
@@ -41,7 +41,7 @@ FAST AND IN CONTROL
 PRIVATE BY DESIGN
 Screenshots are processed entirely on your device. No accounts, no uploads, no analytics, no tracking.
 
-Open source (MIT): https://github.com/vinceservidad/full-page-screenshot
+Open source (MIT): https://github.com/neias/local-full-page-capture
 ```
 
 **Category:** Productivity → Tools (or the closest "Tools" category offered)
@@ -54,8 +54,8 @@ Open source (MIT): https://github.com/vinceservidad/full-page-screenshot
 - Small promo tile (440×280): `promo-small-440x280.png`
 - Marquee (1400×560): optional, skipped
 
-**Official URL / Homepage URL:** https://vinceservidad.github.io/full-page-screenshot/
-**Support URL:** https://github.com/vinceservidad/full-page-screenshot/issues
+**Official URL / Homepage URL:** https://neias.github.io/local-full-page-capture/
+**Support URL:** https://github.com/neias/local-full-page-capture/issues
 
 ## Privacy practices tab
 
@@ -91,7 +91,7 @@ Capture screenshots of the current web page — the full scrollable page, the vi
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
 - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
-**Privacy policy URL:** https://vinceservidad.github.io/full-page-screenshot/privacy.html
+**Privacy policy URL:** https://neias.github.io/local-full-page-capture/privacy.html
 
 ## Distribution tab
 

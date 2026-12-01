@@ -6,7 +6,7 @@ editors that show the page in an embedded frame — then lets you copy or save i
 
 ![The popup, and the preview tab showing a stitched full-page capture](docs/screenshot.png)
 
-**[⬇ Download the latest release](https://github.com/vinceservidad/full-page-screenshot/releases/latest)** — see [Install](#install).
+**[⬇ Download the latest release](https://github.com/neias/local-full-page-capture/releases/latest)** — see [Install](#install).
 
 It works with only `activeTab`, `scripting`, `storage` and host access: no
 `chrome.debugger` (which managed Chrome profiles often block) and no
@@ -73,13 +73,13 @@ image is being saved.
 
 ## Install
 
-**[Download the latest release](https://github.com/vinceservidad/full-page-screenshot/releases/latest)**
-(the `full-page-screenshot-v….zip` file under Assets), then:
+**[Download the latest release](https://github.com/neias/local-full-page-capture/releases/latest)**
+(the `local-full-page-capture-<version>.zip` file under Assets), then:
 
 1. Unzip it somewhere permanent — Chrome loads the extension from that folder.
 2. Open `chrome://extensions` and turn on **Developer mode** (top-right).
-3. Click **Load unpacked** and select the unzipped `full-page-screenshot`
-   folder.
+3. Click **Load unpacked** and select the unzipped
+   `local-full-page-capture-<version>` folder.
 4. Pin the extension, open any page, and click the icon.
 
 To update, replace the folder's contents with a newer release and click the

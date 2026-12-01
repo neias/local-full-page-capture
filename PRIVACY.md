@@ -42,4 +42,4 @@ These permissions are used only to take the screenshot you request.
 ## Contact
 
 Questions or concerns: open an issue at
-<https://github.com/vinceservidad/full-page-screenshot/issues>.
+<https://github.com/neias/local-full-page-capture/issues>.
