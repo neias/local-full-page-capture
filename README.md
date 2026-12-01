@@ -104,6 +104,13 @@ After editing files, click the reload icon. The icons are already included;
 Unit tests for the stitching logic (Node 18+, no dependencies):
 `node --test tests/`.
 
+End-to-end smoke test in a real Chrome (throwaway profile in the temp
+folder; set `CHROME_PATH` if Chrome isn't in the default Windows location):
+`node tests/e2e/chrome-e2e.mjs`. It loads `extension/`, runs full-page,
+preview, SVG and area-selection captures against local test pages, and
+checks that the page can't see the download, that nothing is left in
+IndexedDB, and the popup's options. A Chrome window opens while it runs.
+
 To package a release: `powershell -File scripts/build.ps1` writes
 `dist/local-full-page-capture-<version>/` and a `.zip`; add `-Crx` to also
 sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
@@ -116,7 +123,7 @@ sign a `.crx` with `keys/local-full-page-capture.pem` (not committed).
 | `docs/`                 | GitHub Pages landing page and privacy page                                |
 | `store/`                | Chrome Web Store listing text and images                                  |
 | `scripts/`              | `build.ps1` (packaging), `generate_icons.py`                              |
-| `tests/`                | Node unit tests for tiling and stitching                                  |
+| `tests/`                | Node unit tests for tiling and stitching; `e2e/` Chrome smoke test        |
 | `dist/` *(ignored)*     | Build output                                                              |
 | `keys/` *(ignored)*     | `.crx` signing key — keep a backup, it fixes the extension ID             |
 | `.chrome-profile/` *(ignored)* | Throwaway Chrome profile for manual testing                        |
