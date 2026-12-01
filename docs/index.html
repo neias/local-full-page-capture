@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Full Page Screenshot — Chrome Extension</title>
+<title>Local Full Page Capture — Chrome Extension</title>
 <meta name="description" content="True full-page screenshots of any web page in Chrome: the whole scrollable page, inner app panels, embedded previews, visible area, or a selected region. 100% local and private." />
-<meta property="og:title" content="Full Page Screenshot — Chrome Extension" />
+<meta property="og:title" content="Local Full Page Capture — Chrome Extension" />
 <meta property="og:description" content="Capture the entire page — including inner app panels and embedded previews — then copy or save in one click. Private by design, open source (MIT)." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://neias.github.io/local-full-page-capture/" />
@@ -440,8 +440,8 @@
   <header>
     <div class="container nav">
       <a class="brand" href="./">
-        <img src="assets/icon-128.png" alt="Full Page Screenshot icon" width="28" height="28" />
-        <span>Full Page Screenshot</span>
+        <img src="assets/icon-128.png" alt="Local Full Page Capture icon" width="28" height="28" />
+        <span>Local Full Page Capture</span>
         <span class="version-pill">v2.0.1</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
@@ -510,7 +510,7 @@
         </div>
 
         <div class="frame">
-          <img id="showcaseImg" src="assets/screenshot-1-popup.png" alt="Full Page Screenshot extension popup" width="1280" height="800" />
+          <img id="showcaseImg" src="assets/screenshot-1-popup.png" alt="Local Full Page Capture extension popup" width="1280" height="800" />
           <div class="frame-caption">
             <div>
               <strong id="showcaseTitle">One-click popup</strong> —
@@ -552,7 +552,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Engineered for real web pages</h2>
-          <p>Most screenshot tools break on modern sites. Full Page Screenshot handles the messy details automatically.</p>
+          <p>Most screenshot tools break on modern sites. Local Full Page Capture handles the messy details automatically.</p>
         </div>
         <div class="grid-3">
           <article class="card">
@@ -655,7 +655,7 @@
     function selectTab(btn) {
       tabs.forEach((t) => t.setAttribute("aria-selected", String(t === btn)));
       img.src = btn.dataset.src;
-      img.alt = "Full Page Screenshot — " + btn.dataset.title;
+      img.alt = "Local Full Page Capture — " + btn.dataset.title;
       titleEl.textContent = btn.dataset.title;
       descEl.textContent = btn.dataset.desc;
     }

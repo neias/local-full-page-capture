@@ -1,4 +1,4 @@
-# Full Page Screenshot — Chrome Extension
+# Local Full Page Capture — Chrome Extension
 
 A Manifest V3 Chrome extension that captures a **full-page** screenshot — the
 entire scrollable area of a page, including apps that scroll an inner panel and

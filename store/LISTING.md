@@ -10,7 +10,7 @@ built with `scripts/build.ps1`, not committed).
 
 ## Store listing tab
 
-**Title** (from the manifest): Full Page Screenshot
+**Title** (from the manifest): Local Full Page Capture
 
 **Summary** (from the manifest):
 True full-page screenshots of any web page: the whole page, the visible area, or a selected region. Copy or save them.
@@ -20,7 +20,7 @@ True full-page screenshots of any web page: the whole page, the visible area, or
 ```
 Capture the entire page — not just what's on screen — in one click.
 
-Full Page Screenshot scrolls whatever actually scrolls and stitches it into a single image: normal web pages, web apps that scroll an inner panel (mail, dashboards, admin tools, chat panels), and editors that show a page inside an embedded preview. Then copy it to the clipboard or download it as PNG or JPEG.
+Local Full Page Capture scrolls whatever actually scrolls and stitches it into a single image: normal web pages, web apps that scroll an inner panel (mail, dashboards, admin tools, chat panels), and editors that show a page inside an embedded preview. Then copy it to the clipboard or download it as PNG or JPEG.
 
 THREE WAYS TO CAPTURE
 • Full page — the whole scrollable page, top to bottom

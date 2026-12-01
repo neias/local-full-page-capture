@@ -1,4 +1,4 @@
-# Privacy Policy — Full Page Screenshot
+# Privacy Policy — Local Full Page Capture
 
 _Last updated: September 27, 2026_
 
